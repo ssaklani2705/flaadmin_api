@@ -2,6 +2,7 @@ package com.webelement.esgadminportal.common;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 import javax.persistence.Transient;
@@ -54,12 +55,17 @@ public class DataDetailDTO {
 	private String compromiseDone;
 	private BigDecimal compromiseAmount;
 	private Integer status;
+	private  Long noOfDays;
 	
 	@Transient
 	 List<TransactionEntity> history;
 
+	
+	
 	public static DataDetailDTO from(DataEntity e) {
+		
 		DataDetailDTO d = new DataDetailDTO();
+		
 		d.dataId = e.getId();
 		d.entityCode = e.getCode();
 		d.state = e.getState();
@@ -98,6 +104,12 @@ public class DataDetailDTO {
 		d.amountWrittenOff = e.getAmountWrittenOff();
 		d.compromiseDone = e.getCompromiseSettlement();
 		d.compromiseAmount = e.getCompromiseAmount();
+		if (e.getOccurrence() != null && e.getDetection() != null) {
+	        d.noOfDays = ChronoUnit.DAYS.between(
+	                e.getOccurrence(),
+	                e.getDetection()
+	        ) + 1;
+	    }
 		d.status = e.getStatus();
 		return d;
 	}
