@@ -13,7 +13,9 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import com.webelement.esgadminportal.common.BranchCategoryAmountProjection;
 import com.webelement.esgadminportal.common.DataInfoDTO;
+import com.webelement.esgadminportal.common.StateWiseAmountProjection;
 import com.webelement.esgadminportal.entity.DataEntity;
 
 @Repository
@@ -91,4 +93,15 @@ public interface DataRepo extends JpaRepository<DataEntity, Integer> {
 	@Modifying(clearAutomatically = true, flushAutomatically = true)
 	@Query("DELETE FROM DataEntity d WHERE d.bankId = :bankId AND d.status = 1")
 	int deleteAllByBankId(@Param("bankId") Integer bankId);
+
+	@Query(value = "SELECT categories.catOfBranch AS catOfBranch, COALESCE(SUM(d.d_total_amount),0.00) AS totalAmount "
+			+ "FROM (SELECT 'Metro' AS catOfBranch UNION ALL SELECT 'Urban' UNION ALL SELECT 'Rural' UNION ALL SELECT 'Semi Urban') "
+			+ "categories LEFT JOIN t_data d ON d.s_cat_of_branch = categories.catOfBranch AND d.i_staus = 3 "
+			+ "GROUP BY categories.catOfBranch ORDER BY categories.catOfBranch", nativeQuery = true)
+	List<BranchCategoryAmountProjection> getApprovedAmountByBranchCategory();
+
+
+	@Query(value = "SELECT " + "s_state AS state, " + "SUM(d_total_amount) AS totalAmount " + "FROM t_data "
+			+ "WHERE i_staus = 3 " + "GROUP BY s_state " + "ORDER BY s_state", nativeQuery = true)
+	List<StateWiseAmountProjection> getApprovedAmountStatewise();
 }

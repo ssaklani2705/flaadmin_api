@@ -20,8 +20,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import com.webelement.esgadminportal.common.ApiResponse;
+import com.webelement.esgadminportal.common.BranchCategoryAmountProjection;
 import com.webelement.esgadminportal.common.DataDetailDTO;
 import com.webelement.esgadminportal.common.DataInfoDTO;
+import com.webelement.esgadminportal.common.StateWiseAmountProjection;
 import com.webelement.esgadminportal.entity.DataEntity;
 import com.webelement.esgadminportal.entity.TransactionEntity;
 import com.webelement.esgadminportal.repo.DataRepo;
@@ -218,5 +220,21 @@ public class DataController {
 	                    : "No active records found");
 
 	    return response;
+	}
+	
+	@GetMapping("/getApprovedAmountByBranchCategory")
+	public ResponseEntity<List<BranchCategoryAmountProjection>> getApprovedAmountByBranchCategory() {
+		List<BranchCategoryAmountProjection> response = dataService.getApprovedAmountByBranchCategory();
+
+
+		return ResponseEntity.ok(response);
+	}
+
+	@GetMapping("/getApprovedAmountStatewise")
+	public ResponseEntity<List<StateWiseAmountProjection>> getApprovedAmountStatewise() {
+		List<StateWiseAmountProjection> response = dataService.getApprovedAmountStatewise();
+
+
+		return ResponseEntity.ok(response);
 	}
 }
