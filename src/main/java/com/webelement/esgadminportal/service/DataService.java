@@ -24,10 +24,12 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.webelement.esgadminportal.Mapper.DataMapper;
 import com.webelement.esgadminportal.common.ApiResponse;
+import com.webelement.esgadminportal.common.BranchCategoryAmountProjection;
 import com.webelement.esgadminportal.common.CommonFunction;
 import com.webelement.esgadminportal.common.DataDetailDTO;
 import com.webelement.esgadminportal.common.DataExcelParser;
 import com.webelement.esgadminportal.common.DataInfoDTO;
+import com.webelement.esgadminportal.common.StateWiseAmountProjection;
 import com.webelement.esgadminportal.entity.DataEntity;
 import com.webelement.esgadminportal.entity.StateEntity;
 import com.webelement.esgadminportal.entity.TransactionEntity;
@@ -402,6 +404,15 @@ public int softDeleteAllByBankUserId(
     }
 
     return updatedRows;
+}
+
+public List<BranchCategoryAmountProjection> getApprovedAmountByBranchCategory() {
+	return dataRepo.getApprovedAmountByBranchCategory();
+}
+
+
+public List<StateWiseAmountProjection> getApprovedAmountStatewise() {
+	return dataRepo.getApprovedAmountStatewise();
 }
 	    
 }
