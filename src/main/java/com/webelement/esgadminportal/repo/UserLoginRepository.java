@@ -70,9 +70,14 @@ public interface UserLoginRepository extends JpaRepository<UserLoginEntity, Inte
 	int updateForgotPassword(@Param("userId") Integer userId, @Param("password") String password,
 			@Param("linksentdate") Timestamp linksentdate);
 
-	@Query(value = "SELECT M.i_moduleid, M.s_name, M.i_type, P1.s_add, P1.s_edit, P1.s_delete, P1.s_approve, P1.s_adminapprove, P1.s_view FROM t_module AS M \r\n"
-			+ "LEFT JOIN (SELECT P.i_moduleid, P.s_view, P.s_add, P.s_edit, P.s_delete, P.s_approve, P.s_adminapprove, P.i_userid FROM t_permisson AS P \r\n"
-			+ "WHERE i_userid = :userid ) AS P1 ON (M.i_moduleid = P1.i_moduleid) WHERE M.i_status = 1 ORDER BY M.i_type, M.i_sequence, M.s_name ", nativeQuery = true)
+	@Query(value = "SELECT M.i_moduleid, M.s_name, M.i_type, P1.s_add, P1.s_edit, P1.s_delete, P1.s_approve, "
+	        + "P1.s_adminapprove, P1.s_view, P1.s_exportexcel "
+	        + "FROM t_module AS M "
+	        + "LEFT JOIN (SELECT P.i_moduleid, P.s_view, P.s_add, P.s_edit, P.s_delete, P.s_approve, "
+	        + "P.s_adminapprove, P.s_exportexcel, P.i_userid FROM t_permisson AS P "
+	        + "WHERE P.i_userid = :userid) AS P1 ON (M.i_moduleid = P1.i_moduleid) "
+	        + "WHERE M.i_status = 1 ORDER BY M.i_type, M.i_sequence, M.s_name",
+	        nativeQuery = true)
 	List<Map<String, Object>> getModuleListByName(@Param("userid") int userid);
 
 	@Query(value = "SELECT P1.i_userid AS userId, M.i_moduleid AS moduleId, M.s_name AS name, M.i_type AS type, "
