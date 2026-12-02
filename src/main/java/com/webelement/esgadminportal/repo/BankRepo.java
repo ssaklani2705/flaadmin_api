@@ -54,6 +54,12 @@ public interface BankRepo extends JpaRepository<BankEntity, Integer> {
 	@Query("SELECT new com.webelement.esgadminportal.common.BankInfoDTO( " + "u.bankId, u.name) " + "FROM BankEntity u "
 			+ "WHERE u.status = 1")
 	List<BankInfoDTO> findAllActiveBank();
+	
+	@Query("SELECT new com.webelement.esgadminportal.common.BankInfoDTO(u.bankId, u.name) "
+		     + "FROM BankEntity u "
+		     + "WHERE u.status = 1 "
+		     + "AND EXISTS (SELECT 1 FROM DataEntity d WHERE d.bankId = u.bankId)")
+		List<BankInfoDTO> findAllActiveBankWithData();
 
 	@Transactional
 	@Modifying

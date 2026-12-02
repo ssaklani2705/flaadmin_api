@@ -4,6 +4,7 @@ import java.sql.Timestamp;
 import javax.persistence.*;
 
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -16,6 +17,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @Getter
 @Setter
+@Builder
 public class PermissionEntity {
 
     @Id
@@ -61,4 +63,7 @@ public class PermissionEntity {
 
     @Column(name = "ts_moddate")
     private Timestamp modDate;
+    
+	@Column(name = "s_exportexcel")
+	private String exportExcel;
 }

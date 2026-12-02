@@ -44,7 +44,7 @@ public class AuthService {
 
 	private final CommonFunction commonFunction;
 	private final UserLoginRepository userLoginRepository;
-	private final PasswordService passwordService;	
+	private final PasswordService passwordService;
 	private final JwtUtil jwtUtil;
 	private final MyUserDetailsService detailsService;
 	private final MailService mailService;
@@ -57,7 +57,7 @@ public class AuthService {
 	@Value("${paths:}")
 	private String paths;
 	@Value("${ipflag:}")
-	private  String ipFlag;
+	private String ipFlag;
 
 	public ResponseEntity<ResponseApi<LoginResponse>> login(LoginRequest request, HttpSession session,
 			HttpServletRequest httpRequest) throws Exception {
@@ -68,13 +68,14 @@ public class AuthService {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 					.body(new ResponseApi<>(false, "Invalid captcha code.", null));
 		}
-		
+
 		String loginId = request.getUsername() != null ? request.getUsername() : "";
 		String password = request.getPassword() != null ? request.getPassword() : "";
-		
+
 		List<Long> bankIds = bankUserRepository.findActiveBankIdsByEmailId(loginId.trim());
 		if (bankIds.isEmpty()) {
-			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ResponseApi<>(false, "You are not authorised to login. Kindly contact to IBA.", null));
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+					.body(new ResponseApi<>(false, "You are not authorised to login. Kindly contact to IBA.", null));
 		}
 		String ip = commonFunction.resolveClientIp(httpRequest);
 		String iplocal = commonFunction.getLocalIp();
@@ -93,7 +94,7 @@ public class AuthService {
 				int userId = 0;
 				userId = info.getUserId();
 				permission = info.getPermission() != null ? info.getPermission() : "";
-				
+
 				if (userId > 0) {
 					detailsService.setUser(request);
 					String token = jwtUtil.generateAccessToken(request.getUsername());
@@ -103,7 +104,8 @@ public class AuthService {
 						b = true;
 					}
 					List<ModulePermissionDTO> modules = getModuleListByName(userId, b);
-					UserAccessLogEntity accessLogEntity = accessLogService.saveLogin(userId, info.getFirstName(),httpRequest);
+					UserAccessLogEntity accessLogEntity = accessLogService.saveLogin(userId, info.getFirstName(),
+							httpRequest);
 					LoginResponse loginResponse = new LoginResponse(token, userId, info.getFirstName(),
 							accessLogEntity.getLogId(), modules);
 					session.removeAttribute("captcha");
@@ -347,10 +349,13 @@ public class AuthService {
 		List<ModulePermissionDTO> list = new ArrayList<>();
 
 		for (Map<String, Object> row : rows) {
-			ModulePermissionDTO dto = new ModulePermissionDTO(userId, getInt(row.get("i_moduleid")),
-					getString(row.get("s_name")), getInt(row.get("i_type")), getString(row.get("s_add")),
-					getString(row.get("s_edit")), getString(row.get("s_delete")), getString(row.get("s_approve")),
-					getString(row.get("s_adminapprove")), getString(row.get("s_view")));
+			ModulePermissionDTO dto = ModulePermissionDTO.builder().userId(userId)
+					.moduleId(getInt(row.get("i_moduleid"))).name(getString(row.get("s_name")))
+					.type(getInt(row.get("i_type"))).addPer(getString(row.get("s_add")))
+					.editPer(getString(row.get("s_edit"))).deletePer(getString(row.get("s_delete")))
+					.approvePer(getString(row.get("s_approve"))).adminApprovePer(getString(row.get("s_adminapprove")))
+					.viewPer(getString(row.get("s_view"))).exportExcel(getString(row.get("s_exportexcel"))).build();
+
 			if (isFullList) {
 				dto.setAddPer("Y");
 				dto.setEditPer("Y");
@@ -358,15 +363,15 @@ public class AuthService {
 				dto.setApprovePer("Y");
 				dto.setAdminApprovePer("Y");
 				dto.setViewPer("Y");
+				dto.setExportExcel("Y"); // keep full list consistent
 
 				list.add(dto); // always include in full list
 			} else if (anyPermissionGranted(dto)) {
 				list.add(dto);
 			}
-
 		}
 
-		return list; // Return actual list
+		return list;
 	}
 
 	private boolean anyPermissionGranted(ModulePermissionDTO dto) {
@@ -389,11 +394,9 @@ public class AuthService {
 //
 //		AppUser me = CurrentUser.get();
 
-
 		String oldPassword;
 		String newPassword;
 		String userId;
-
 
 		try {
 			oldPassword = commonFunction.decipher(request.getOldPassword());
@@ -403,29 +406,23 @@ public class AuthService {
 			throw new PasswordValidationException("Invalid encrypted request data.", e);
 		}
 
-
 		validateNewPassword(oldPassword, newPassword);
 
-
 		String stored = userLoginRepository.findPasswordByUserId(Integer.parseInt(userId));
-
 
 		if (!passwordService.matches(oldPassword, stored)) {
 			throw new PasswordValidationException("Old password is incorrect.");
 		}
 
-
 		int rows = userLoginRepository.updateForgotPassword(Integer.parseInt(userId), request.getNewPassword(), null);
-
 
 		if (rows != 1) {
 			throw new IllegalStateException("Password update failed. Please try again.");
 		}
 
-
 		return "Password changed successfully.";
 	}
-	
+
 	private void validateNewPassword(String oldPassword, String newPassword) {
 		if (newPassword.length() < 8) {
 			throw new PasswordValidationException("New password must contain at least 8 characters.");

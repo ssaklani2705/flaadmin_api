@@ -4,6 +4,7 @@ import java.util.List;
 
 import javax.persistence.Transient;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.webelement.esgadminportal.entity.TransactionEntity;
 
 import lombok.AllArgsConstructor;
@@ -13,7 +14,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class BankInfoDTO {
 	private Integer bankId;
 	private String name;

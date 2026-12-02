@@ -7,6 +7,7 @@ import com.webelement.esgadminportal.common.ModulePermissionDTO;
 
 
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -25,6 +26,7 @@ import javax.persistence.*;
 @AllArgsConstructor
 @Getter
 @Setter
+@Builder
 public class UserLoginEntity {
 
     @Id

@@ -7,6 +7,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.transaction.Transactional;
@@ -39,7 +40,6 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class UserManagementService {
 
-	
 	private final UserLoginRepository loginRepository;
 	private final CommonFunction commonFunction;
 	private final PermissionRepo permissionRepo;
@@ -127,23 +127,20 @@ public class UserManagementService {
 
 		List<Object[]> results = loginRepository.getModulePermissions(userId);
 
-		return results.stream().map(obj -> {
-			ModulePermissionDTO dto = new ModulePermissionDTO();
+		return results.stream()
+				.map(obj -> ModulePermissionDTO.builder().userId(toInt(obj[0])).moduleId(toInt(obj[1]))
+						.name(toStr(obj[2])).type(toInt(obj[3])).addPer(toStr(obj[4])).editPer(toStr(obj[5]))
+						.deletePer(toStr(obj[6])).approvePer(toStr(obj[7])).adminApprovePer(toStr(obj[8]))
+						.viewPer(toStr(obj[9])).exportExcel(toStr(obj[10])).build())
+				.collect(Collectors.toList());
+	}
 
-			dto.setUserId(obj[0] != null ? ((Number) obj[0]).intValue() : null);
-			dto.setModuleId(obj[1] != null ? ((Number) obj[1]).intValue() : null);
-			dto.setName(obj[2] != null ? obj[2].toString() : null);
-			dto.setType(obj[3] != null ? ((Number) obj[3]).intValue() : null);
+	private Integer toInt(Object o) {
+		return o != null ? ((Number) o).intValue() : null;
+	}
 
-			dto.setAddPer(obj[4] != null ? obj[4].toString() : null);
-			dto.setEditPer(obj[5] != null ? obj[5].toString() : null);
-			dto.setDeletePer(obj[6] != null ? obj[6].toString() : null);
-			dto.setApprovePer(obj[7] != null ? obj[7].toString() : null);
-			dto.setAdminApprovePer(obj[8] != null ? obj[8].toString() : null);
-			dto.setViewPer(obj[9] != null ? obj[9].toString() : null);
-
-			return dto;
-		}).collect(Collectors.toList());
+	private String toStr(Object o) {
+		return o != null ? o.toString() : null;
 	}
 
 	public ResponseEntity<?> saveUserDetail(UserLoginEntity userRequest, HttpServletRequest httpRequest)
@@ -176,7 +173,7 @@ public class UserManagementService {
 
 			// Optionally send welcome/reset email
 			String ip = commonFunction.resolveClientIp(httpRequest);
-			String subject = "IBAESG :: Login Credentials";
+			String subject = "FLA Portal :: Login Credentials";
 			int type = 1;
 			int ccv = sendUserCreationEmail(userRequest, password, uid, ip, subject, type);
 			commonFunction.createHistoryAccess(userRequest.getCreatedBy(), commonFunction.resolveClientIp(httpRequest),
@@ -188,33 +185,29 @@ public class UserManagementService {
 					commonFunction.getLocalIp(), "Update User", 9, uid, -1);
 		}
 
-		// Update permissions for both add & edit
 		if (!"Y".equalsIgnoreCase(userRequest.getPermission()) && uid > 0) {
 			permissionRepo.deleteByUserId(uid);
-			if (userRequest.getModule() != null && !userRequest.getModule().isEmpty()) {
-				for (ModulePermissionDTO m : userRequest.getModule()) {
-					if ("Y".equalsIgnoreCase(m.getViewPer()) || "Y".equalsIgnoreCase(m.getAddPer())
-							|| "Y".equalsIgnoreCase(m.getEditPer()) || "Y".equalsIgnoreCase(m.getDeletePer())
-							|| "Y".equalsIgnoreCase(m.getApprovePer())
-							|| "Y".equalsIgnoreCase(m.getAdminApprovePer())) {
 
-						PermissionEntity entity = new PermissionEntity();
-						entity.setUserId(uid);
-						entity.setModuleId(m.getModuleId());
-						entity.setAdd(defaultIfNull(m.getAddPer()));
-						entity.setEdit(defaultIfNull(m.getEditPer()));
-						entity.setDelete(defaultIfNull(m.getDeletePer()));
-						entity.setApprove(defaultIfNull(m.getApprovePer()));
-						entity.setAdminApprove(defaultIfNull(m.getAdminApprovePer()));
-						entity.setView(defaultIfNull(m.getViewPer()));
-						permissionRepo.save(entity);
-					}
-				}
+			if (userRequest.getModule() != null && !userRequest.getModule().isEmpty()) {
+				List<PermissionEntity> permissions = userRequest.getModule().stream().filter(this::hasAnyPermission)
+						.map(m -> PermissionEntity.builder().userId(uid).moduleId(m.getModuleId())
+								.add(defaultIfNull(m.getAddPer())).edit(defaultIfNull(m.getEditPer()))
+								.delete(defaultIfNull(m.getDeletePer())).approve(defaultIfNull(m.getApprovePer()))
+								.adminApprove(defaultIfNull(m.getAdminApprovePer())).view(defaultIfNull(m.getViewPer()))
+								.exportExcel(defaultIfNull(m.getExportExcel())).build())
+						.collect(Collectors.toList());
+
+				permissionRepo.saveAll(permissions);
 			}
 		}
 
 		return ResponseEntity.ok(
 				new ResponseApi<>(true, "Success", isEdit ? "User updated successfully" : "User added successfully"));
+	}
+
+	private boolean hasAnyPermission(ModulePermissionDTO m) {
+		return Stream.of(m.getViewPer(), m.getAddPer(), m.getEditPer(), m.getDeletePer(), m.getApprovePer(),
+				m.getAdminApprovePer(), m.getExportExcel()).anyMatch("Y"::equalsIgnoreCase);
 	}
 
 	// Small helper to avoid null values
