@@ -15,13 +15,16 @@ public class UserInfoBank {
     private String mobile;
     private int status;
     private int bankid;
-	public UserInfoBank(int userId, String firstName, String email, String mobile, int status) {
+    private String bankName;
+
+	public UserInfoBank(int userId, String firstName, String email, String mobile, int status,String bankName) {
 		super();
 		this.userId = userId;
 		this.firstName = firstName;
 		this.email = email;
 		this.mobile = mobile;
 		this.status = status;
+		this.bankName = bankName;
 	}
 
 }

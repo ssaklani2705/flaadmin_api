@@ -106,7 +106,7 @@ public class AuthBankService {
 	                String token = jwtUtil.generateToken(loginId);
 	                
 	                UserAccessLogEntity accessLogEntity = accessLogService.saveLogin(userId, info.getFirstName(),httpRequest);
-	                LoginBankResponse loginResponse = new LoginBankResponse(token, userId, info.getFirstName(),accessLogEntity.getLogId(),info.getBankid());
+	                LoginBankResponse loginResponse = new LoginBankResponse(token, userId, info.getFirstName(),accessLogEntity.getLogId(),info.getBankid(),info.getBankName());
 	                return ResponseEntity.ok(new ResponseApi<>(true, "Login successful", loginResponse));
 	            } else {
 	                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
@@ -169,8 +169,9 @@ public class AuthBankService {
 			String mobileNo = (String) row.get("s_contactno");
 			Integer i_status = ((Number) row.get("i_status")).intValue();
 			Integer i_bankid = ((Number) row.get("i_bankid")).intValue();
+			String bankName = (String) row.get("bank_name");
 	
-			info = new UserInfoBank(userId, firstName, email, mobileNo, i_status,i_bankid);
+			info = new UserInfoBank(userId, firstName, email, mobileNo, i_status,i_bankid,bankName);
 		}
 		return info;
 	}

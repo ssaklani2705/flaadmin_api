@@ -176,7 +176,7 @@ public class UserManagementService {
 
 			// Optionally send welcome/reset email
 			String ip = commonFunction.resolveClientIp(httpRequest);
-			String subject = "IBAESG :: Login Credentials";
+			String subject = "FLA Portal :: Login Credentials";
 			int type = 1;
 			int ccv = sendUserCreationEmail(userRequest, password, uid, ip, subject, type);
 			commonFunction.createHistoryAccess(userRequest.getCreatedBy(), commonFunction.resolveClientIp(httpRequest),

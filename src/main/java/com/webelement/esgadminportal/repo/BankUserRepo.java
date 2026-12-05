@@ -19,9 +19,16 @@ import com.webelement.esgadminportal.entity.BankUserEntity;
 
 public interface BankUserRepo extends JpaRepository<BankUserEntity, Integer> {
 
-	@Query(value = "SELECT i_bankuserid,i_bankid, s_name, s_email, s_contactno, i_status FROM t_bankuser WHERE s_email =:email AND s_password =:password ", nativeQuery = true)
-	List<Map<String, Object>> findActiveLogin(@Param("email") String email, @Param("password") String password);
+//	@Query(value = "SELECT i_bankuserid,i_bankid, s_name, s_email, s_contactno, i_status FROM t_bankuser WHERE s_email =:email AND s_password =:password ", nativeQuery = true)
+//	List<Map<String, Object>> findActiveLogin(@Param("email") String email, @Param("password") String password);
 
+	@Query(value = "SELECT u.i_bankuserid, u.i_bankid, u.s_name, u.s_email, u.s_contactno, u.i_status, "
+	        + "b.s_name AS bank_name "
+	        + "FROM t_bankuser u "
+	        + "LEFT JOIN t_bank b ON b.i_bankid = u.i_bankid "
+	        + "WHERE u.s_email = :email AND u.s_password = :password", nativeQuery = true)
+	List<Map<String, Object>> findActiveLogin(@Param("email") String email, @Param("password") String password);
+	
 	@Query(value = "SELECT s_email, s_password FROM t_userlogin WHERE i_status = 1 AND s_email = :email", nativeQuery = true)
 	List<Map<String, Object>> findLoginByEmail(@Param("email") String email);
 

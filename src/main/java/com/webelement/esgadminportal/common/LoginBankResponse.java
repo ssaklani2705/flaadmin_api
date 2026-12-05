@@ -15,6 +15,7 @@ public class LoginBankResponse {
     private String refreshToken;
     private int sessionId;
     private int bankId;
+    String bankName;
 	public LoginBankResponse(String token, int userId, String username, int sessionId) {
 		super();
 		this.token = token;
@@ -22,13 +23,14 @@ public class LoginBankResponse {
 		this.username = username;
 		this.sessionId = sessionId;
 	}
-	public LoginBankResponse(String token, int userId, String username, int sessionId, int bankId) {
+	public LoginBankResponse(String token, int userId, String username, int sessionId, int bankId,String bankName) {
 		super();
 		this.token = token;
 		this.userId = userId;
 		this.username = username;
 		this.sessionId = sessionId;
 		this.bankId = bankId;
+		this.bankName = bankName;
 	}
     
 	
