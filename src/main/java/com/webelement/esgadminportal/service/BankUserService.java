@@ -130,7 +130,7 @@ public class BankUserService {
 
 			// Optionally send welcome/reset email
 			String ip = commonFunction.resolveClientIp(httpRequest);
-			String subject = "ESG PORTAL :: Login Credentials";
+			String subject = "FLA Portal :: Login Credentials";
 			int type = 1;
 			int ccv = sendUserCreationEmail(bankUserEntity, password, uid, ip, subject, type);
 			commonFunction.createHistoryAccess(bankUserEntity.getUserId(), commonFunction.resolveClientIp(httpRequest),
