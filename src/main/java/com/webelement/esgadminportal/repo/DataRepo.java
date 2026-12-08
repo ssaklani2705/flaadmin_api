@@ -21,20 +21,6 @@ import com.webelement.esgadminportal.entity.DataEntity;
 @Repository
 public interface DataRepo extends JpaRepository<DataEntity, Integer> {
 
-//	@Query(value = "SELECT DATE_FORMAT(t.ts_regdate, '%d-%m-%Y %h:%i %p') AS entryDate, " +
-//            "CASE WHEN t.i_userid = -1 THEN bu.s_name ELSE ul.s_firstname END AS name, " +
-//            "t.s_action AS action, t.i_userid AS userId, t.s_flag AS flag " +
-//            "FROM t_transaction t " +
-//            "LEFT JOIN t_bankuser bu ON bu.i_bankuserid = t.i_bankuserid " +
-//            "LEFT JOIN t_userlogin ul ON ul.i_userid = t.i_userid " +
-//            "WHERE t.i_moduleid = :moduleId " +
-//            "AND t.s_action NOT LIKE '%Log%' " +
-//            "AND (:recordId IS NULL OR t.i_recordid = :recordId) " +
-//            "ORDER BY t.ts_regdate DESC, t.i_transactionid DESC", 
-//    nativeQuery = true)
-//List<Object[]> getTransactionLogs(@Param("moduleId") int moduleId,
-//                               @	("recordId") Integer recordId);
-
 	@Modifying
 	@Transactional
 	@Query("UPDATE DataEntity d SET d.status = 3 WHERE d.id = :dataId AND d.status = 2")
@@ -63,7 +49,10 @@ public interface DataRepo extends JpaRepository<DataEntity, Integer> {
 	
 	@EntityGraph(attributePaths = { "bank" })
 	@Query(value = "SELECT d FROM DataEntity d "
+<<<<<<< HEAD
 
+=======
+>>>>>>> b82e8e9eb09d8df610a8df3fa2523e1646014f48
 	        + "WHERE d.id > 0 ANd status <> 4 "
 	        + "AND (:statusIndex = 0 OR d.status = :statusIndex) "
 	        + "AND (:bankId = 0 OR d.bankId = :bankId) "
@@ -81,6 +70,10 @@ public interface DataRepo extends JpaRepository<DataEntity, Integer> {
 	        @Param("search") String search,
 	        @Param("bankId") int bankId,
 	        @Param("state") String state,@Param("branch") String branch);
+<<<<<<< HEAD
+=======
+
+>>>>>>> b82e8e9eb09d8df610a8df3fa2523e1646014f48
 
 //	@Query("SELECT d.status, COUNT(d) " + "FROM DataEntity d " + "WHERE d.bankId = :bankId OR :bankId = 0 "
 //			+ "GROUP BY d.status " + "ORDER BY d.status")

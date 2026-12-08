@@ -62,6 +62,38 @@ public class DataService {
 //	public Page<DataInfoDTO> findDataDetails(int page, int size, int statusIndex, String search) {
 //		return dataRepo.findDataDetails(PageRequest.of(page, size), statusIndex, search);
 //	}
+<<<<<<< HEAD
+=======
+	
+	 public Page<DataInfoDTO> adminDataListService(int page, int size, int statusIndex, String search,
+			 int bankId,String state,String selectedBranch) {
+	        return dataMapper.toInfoDtoPage(
+	            dataRepo.dataAdminIndexList(PageRequest.of(page, size), statusIndex, search,bankId,state,selectedBranch));
+
+	    }
+	
+	 @Transactional
+	    public boolean approveData(Integer dataId, Integer userId, HttpServletRequest httpRequest) {
+	        int updatedRows = dataRepo.approveData(dataId);
+	        
+	        if (updatedRows > 0) {
+		         commonFunction.createHistoryAccess(
+		                 userId,
+		                 commonFunction.resolveClientIp(httpRequest),
+		                 commonFunction.getLocalIp(),
+		                 "Data Approved",
+		                 2,
+		                 dataId,
+		                 userId);
+		     }
+	        return updatedRows > 0;
+	    }
+	 
+	 
+	 @Transactional
+	 public boolean softDeleteData(Integer dataId, Integer userId, HttpServletRequest httpRequest) {
+	     int updatedRows = dataRepo.softDeleteData(dataId);
+>>>>>>> b82e8e9eb09d8df610a8df3fa2523e1646014f48
 
 	public Page<DataInfoDTO> adminDataListService(int page, int size, int statusIndex, String search, int bankId,
 			String state, String selectedBranch) {
