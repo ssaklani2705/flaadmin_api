@@ -221,10 +221,25 @@ public class CommonFunction {
 		}
 	}
 
+	public String adminCreateUserMail(String name, String link, String url) {
+		try {
+			// Load the HTML template from resources/templates/
+			Resource resource = resourceLoader.getResource("classpath:templates/new_user_admin_email.html");
+			String content = new String(Files.readAllBytes(resource.getFile().toPath()), StandardCharsets.UTF_8);
+			content = content.replace("__NAME__", name);
+			content = content.replace("__LINK__", link);
+			content = content.replace("__URL__", url); // Optional
+			return content;
+		} catch (IOException e) {
+			e.printStackTrace();
+			return "";
+		}
+	}
 	public String getBankUserForgotMessageCreate(String name, String link, String url) {
 		try {
 			// Load the HTML template from resources/templates/
-			Resource resource = resourceLoader.getResource("classpath:templates/new_bank_user.html");
+//			Resource resource = resourceLoader.getResource("classpath:templates/new_bank_user.html");
+			Resource resource = resourceLoader.getResource("classpath:templates/new_bank_user_email-1.html");
 			String content = new String(Files.readAllBytes(resource.getFile().toPath()), StandardCharsets.UTF_8);
 			content = content.replace("__NAME__", name);
 			content = content.replace("__LINK__", link);
