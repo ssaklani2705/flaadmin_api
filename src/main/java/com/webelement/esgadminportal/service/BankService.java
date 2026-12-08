@@ -81,7 +81,7 @@ public class BankService {
 	}
 
 	public List<BankInfoDTO> getAllActiveBank() {
-		return bankRepo.findAllActiveBank();
+		return bankRepo.findAllActiveBankWithData();
 	}
 
 	public BankEntity createBank(BankEntity bank, HttpServletRequest httpRequest) {

@@ -15,8 +15,7 @@ import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/state")
-//@CrossOrigin(origins = "${app.cors.allowed-origins}")
+@RequestMapping("/admin/state")
 public class StateController {
 
 	private final StateService stateService;

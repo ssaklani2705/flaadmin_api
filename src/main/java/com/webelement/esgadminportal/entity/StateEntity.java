@@ -21,7 +21,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class StateEntity {
-
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "i_stateid", nullable = false)
@@ -32,7 +31,6 @@ public class StateEntity {
 
 	@Column(name = "s_code", length = 2)
 	private String code;
-
 	@Column(name = "i_status")
 	private Short status;
 

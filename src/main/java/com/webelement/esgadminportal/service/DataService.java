@@ -62,10 +62,16 @@ public class DataService {
 //		return dataRepo.findDataDetails(PageRequest.of(page, size), statusIndex, search);
 //	}
 	
+<<<<<<< HEAD
+	 public Page<DataInfoDTO> adminDataListService(int page, int size, int statusIndex, String search,int bankId,String state) {
+	        return dataMapper.toInfoDtoPage(
+	            dataRepo.dataAdminIndexList(PageRequest.of(page, size), statusIndex, search,bankId,state));
+=======
 	 public Page<DataInfoDTO> adminDataListService(int page, int size, int statusIndex, String search,
 			 int bankId,String state,String selectedBranch) {
 	        return dataMapper.toInfoDtoPage(
 	            dataRepo.dataAdminIndexList(PageRequest.of(page, size), statusIndex, search,bankId,state,selectedBranch));
+>>>>>>> 5655af407acde990be3deb50a1c79c8f778ed99b
 	    }
 	
 	 @Transactional
