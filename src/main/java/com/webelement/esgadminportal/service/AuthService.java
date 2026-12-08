@@ -72,11 +72,11 @@ public class AuthService {
 		String loginId = request.getUsername() != null ? request.getUsername() : "";
 		String password = request.getPassword() != null ? request.getPassword() : "";
 
-		List<Long> bankIds = bankUserRepository.findActiveBankIdsByEmailId(loginId.trim());
-		if (bankIds.isEmpty()) {
-			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-					.body(new ResponseApi<>(false, "You are not authorised to login. Kindly contact to IBA.", null));
-		}
+//		List<Long> bankIds = bankUserRepository.findActiveBankIdsByEmailId(loginId.trim());
+//		if (bankIds.isEmpty()) {
+//			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+//					.body(new ResponseApi<>(false, "You are not authorised to login. Kindly contact to IBA.", null));
+//		}
 		String ip = commonFunction.resolveClientIp(httpRequest);
 		String iplocal = commonFunction.getLocalIp();
 
