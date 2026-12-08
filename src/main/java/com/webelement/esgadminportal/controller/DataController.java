@@ -1,4 +1,5 @@
 package com.webelement.esgadminportal.controller;
+
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -30,6 +31,7 @@ import com.webelement.esgadminportal.repo.DataRepo;
 import com.webelement.esgadminportal.repo.UserTransactionRepo;
 import com.webelement.esgadminportal.service.DataService;
 import lombok.RequiredArgsConstructor;
+
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/admin/data")
@@ -64,12 +66,12 @@ public class DataController {
 		}
 	}
 
-
 	@GetMapping("/list")
 	public Map<String, Object> findDataDetails(@RequestParam(defaultValue = "0") int page,
 			@RequestParam(defaultValue = "10") int size, @RequestParam int statusIndex,
-			@RequestParam(defaultValue = "") String search, @RequestParam int userId,@RequestParam String catOfBranch) {
-		Page<DataInfoDTO> dataPage = dataService.findDataDetails(page, size, statusIndex, search, userId,catOfBranch);
+			@RequestParam(defaultValue = "") String search, @RequestParam int userId,
+			@RequestParam String catOfBranch) {
+		Page<DataInfoDTO> dataPage = dataService.findDataDetails(page, size, statusIndex, search, userId, catOfBranch);
 
 		Map<String, Object> response = new HashMap<>();
 		response.put("data", dataPage.getContent());
@@ -110,14 +112,10 @@ public class DataController {
 	@GetMapping("/admin-data-index")
 	public Map<String, Object> adminDataList(@RequestParam(defaultValue = "0") int page,
 			@RequestParam(defaultValue = "10") int size, @RequestParam(defaultValue = "0") int statusIndex,
-<<<<<<< HEAD
-			@RequestParam(defaultValue = "") String search, @RequestParam(defaultValue = "0") int bankId,@RequestParam(defaultValue = "") String state) {
-		Page<DataInfoDTO> dataPage = dataService.adminDataListService(page, size, statusIndex, search, bankId,state);
-=======
 			@RequestParam(defaultValue = "") String search, @RequestParam(defaultValue = "0") int bankId,
-			@RequestParam(defaultValue = "") String state,@RequestParam(defaultValue = "") String selectedBranch) {
-		Page<DataInfoDTO> dataPage = dataService.adminDataListService(page, size, statusIndex, search, bankId,state,selectedBranch);
->>>>>>> 5655af407acde990be3deb50a1c79c8f778ed99b
+			@RequestParam(defaultValue = "") String state, @RequestParam(defaultValue = "") String selectedBranch) {
+		Page<DataInfoDTO> dataPage = dataService.adminDataListService(page, size, statusIndex, search, bankId, state,
+				selectedBranch);
 
 		Map<String, Object> response = new HashMap<>();
 		response.put("data", dataPage.getContent());
@@ -187,6 +185,20 @@ public class DataController {
 		return response;
 	}
 
+	@GetMapping("/get-admin-data/{id}")
+	public Map<String, Object> getAdminDataById(@PathVariable Integer id) {
+		Map<String, Object> response = new HashMap<>();
+		DataDetailDTO detail = dataService.findDataById(id);
+		if (detail == null) {
+			response.put("success", false);
+			response.put("message", "Record not found");
+			return response;
+		}
+		response.put("success", true);
+		response.put("data", detail);
+		return response;
+	}
+
 	public List<TransactionEntity> getTransactionLogs(int moduleId, Integer recordId) {
 		List<Object[]> results = transactionRepo.getTransactionLogs2(moduleId, recordId);
 		System.out.println("results : " + results);
@@ -200,38 +212,30 @@ public class DataController {
 			return dto;
 		}).collect(Collectors.toList());
 	}
-	
-	
+
 	@GetMapping("/fraud-types")
-    public ResponseEntity<List<String>> getFraudTypes() {
-        return ResponseEntity.ok(dataRepo.findDistinctFraudTypes());
-    }
-	
-	@PostMapping("/delete-all/{bankUserId}")
-	public Map<String, Object> deleteAllData(
-	        @PathVariable Integer bankUserId,
-	        @RequestParam(value = "userId", required = false) Integer userId,
-	        HttpServletRequest httpRequest) {
-
-	    Map<String, Object> response = new HashMap<>();
-
-	    int deletedCount = dataService.softDeleteAllByBankUserId(
-	            bankUserId, userId, httpRequest);
-
-	    response.put("data", deletedCount > 0);
-	    response.put("totalElements", deletedCount);
-	    response.put("message",
-	            deletedCount > 0
-	                    ? "All records deleted successfully"
-	                    : "No active records found");
-
-	    return response;
+	public ResponseEntity<List<String>> getFraudTypes() {
+		return ResponseEntity.ok(dataRepo.findDistinctFraudTypes());
 	}
-	
+
+	@PostMapping("/delete-all/{bankUserId}")
+	public Map<String, Object> deleteAllData(@PathVariable Integer bankUserId,
+			@RequestParam(value = "userId", required = false) Integer userId, HttpServletRequest httpRequest) {
+
+		Map<String, Object> response = new HashMap<>();
+
+		int deletedCount = dataService.softDeleteAllByBankUserId(bankUserId, userId, httpRequest);
+
+		response.put("data", deletedCount > 0);
+		response.put("totalElements", deletedCount);
+		response.put("message", deletedCount > 0 ? "All records deleted successfully" : "No active records found");
+
+		return response;
+	}
+
 	@GetMapping("/getApprovedAmountByBranchCategory")
 	public ResponseEntity<List<BranchCategoryAmountProjection>> getApprovedAmountByBranchCategory() {
 		List<BranchCategoryAmountProjection> response = dataService.getApprovedAmountByBranchCategory();
-
 
 		return ResponseEntity.ok(response);
 	}
@@ -239,7 +243,6 @@ public class DataController {
 	@GetMapping("/getApprovedAmountStatewise")
 	public ResponseEntity<List<StateWiseAmountProjection>> getApprovedAmountStatewise() {
 		List<StateWiseAmountProjection> response = dataService.getApprovedAmountStatewise();
-
 
 		return ResponseEntity.ok(response);
 	}

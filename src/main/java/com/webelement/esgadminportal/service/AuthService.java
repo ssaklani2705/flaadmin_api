@@ -207,22 +207,15 @@ public class AuthService {
 		return input.replace("'", "''");
 	}
 
-	public ResponseEntity<ResponseApi<String>> forgotpasswordMail(String emailId, HttpServletRequest httpRequest)
-			throws Exception {
-
+	public ResponseEntity<ResponseApi<String>> forgotpasswordMail(String emailId, HttpServletRequest httpRequest) throws Exception {
 		Optional<UserLoginEntity> userOpt = userLoginRepository.findByEmailExcludeStatuses(emailId);
-
 		if (!userOpt.isPresent()) {
 			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ResponseApi<>(false, "Email not found", null));
 		}
-
 		UserLoginEntity user = userOpt.get();
 		Integer userId = user.getUserId();
-
 		String ip = commonFunction.resolveClientIp(httpRequest);
-
 		int ccv = sendUserCreationEmail(user, "", userId, ip);
-
 		if (ccv == 1) {
 			return ResponseEntity.ok(new ResponseApi<>(true, "Password reset link sent successfully.", null));
 		} else {
@@ -231,8 +224,7 @@ public class AuthService {
 		}
 	}
 
-	private int sendUserCreationEmail(UserLoginEntity userRequest, String password, int uid, String ip)
-			throws Exception {
+	private int sendUserCreationEmail(UserLoginEntity userRequest, String password, int uid, String ip) throws Exception {
 		String usernameN = userRequest.getEmail();
 		int ccv = 0;
 		if (usernameN != null && !usernameN.isEmpty()) {
@@ -244,25 +236,21 @@ public class AuthService {
 			String fname = commonFunction.writeHTMLFile(mailBody, file_maillog + "/" + filePath,
 					"np-" + System.currentTimeMillis());
 			String[] to = { usernameN };
-//			String[] to = { "sunil.saklani@webelementinc.com" };
 			String cc[] = new String[0];
 			String bcc[] = new String[0];
 			String subject = "";
 			subject = "FLA :: Forgot Password";
 			SmtpEntity findLatestSmtpDetail = smtpRepo.findLatestSmtpDetails();
-
 			ccv = mailService.postMailAttach(to, cc, bcc, mailBody, subject, "", "", -1, "", findLatestSmtpDetail);
 			String iplocal = commonFunction.getLocalIp();
 			if (ccv > 0) {
 				String linksentdate = commonFunction.getDateAfter(commonFunction.currDate1(), 4, 24,
 						"yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd HH:mm:ss");
 				updateForgotpasswordlink(userRequest.getEmail(), "", linksentdate);
-				createMailLog(2, userRequest.getFirstName(), usernameN, "", "", "", subject, filePath + "/" + fname, ip,
-						iplocal, 1);
+				createMailLog(2, userRequest.getFirstName(), usernameN, "", "", "", subject, filePath + "/" + fname, ip,iplocal, 1);
 
 			} else {
-				createMailLog(2, userRequest.getFirstName(), usernameN, "", "", "", subject, filePath + "/" + fname, ip,
-						iplocal, 2);
+				createMailLog(2, userRequest.getFirstName(), usernameN, "", "", "", subject, filePath + "/" + fname, ip,iplocal, 2);
 			}
 		}
 		return ccv;

@@ -48,74 +48,56 @@ public class DataService {
 	private final BankUserRepo bankUserRepo;
 	private final DataMapper dataMapper;
 	private final StateRepo stateRepo;
-	
+
 	private final CommonFunction commonFunction;
-	
-	public Page<DataInfoDTO> findDataDetails(int page, int size, int statusIndex, String search,int userId,String catOfBranch) {
-		System.out.println("userId : "+userId);
+
+	public Page<DataInfoDTO> findDataDetails(int page, int size, int statusIndex, String search, int userId,
+			String catOfBranch) {
+		System.out.println("userId : " + userId);
 		Integer bankId = bankUserRepo.findBankIdByBankUserId(userId);
-		//System.out.println("bankId : "+bankId);
-		return dataRepo.findDataDetails(PageRequest.of(page, size), statusIndex, search,bankId,catOfBranch);
+		// System.out.println("bankId : "+bankId);
+		return dataRepo.findDataDetails(PageRequest.of(page, size), statusIndex, search, bankId, catOfBranch);
 	}
 
 //	public Page<DataInfoDTO> findDataDetails(int page, int size, int statusIndex, String search) {
 //		return dataRepo.findDataDetails(PageRequest.of(page, size), statusIndex, search);
 //	}
-	
-<<<<<<< HEAD
-	 public Page<DataInfoDTO> adminDataListService(int page, int size, int statusIndex, String search,int bankId,String state) {
-	        return dataMapper.toInfoDtoPage(
-	            dataRepo.dataAdminIndexList(PageRequest.of(page, size), statusIndex, search,bankId,state));
-=======
-	 public Page<DataInfoDTO> adminDataListService(int page, int size, int statusIndex, String search,
-			 int bankId,String state,String selectedBranch) {
-	        return dataMapper.toInfoDtoPage(
-	            dataRepo.dataAdminIndexList(PageRequest.of(page, size), statusIndex, search,bankId,state,selectedBranch));
->>>>>>> 5655af407acde990be3deb50a1c79c8f778ed99b
-	    }
-	
-	 @Transactional
-	    public boolean approveData(Integer dataId, Integer userId, HttpServletRequest httpRequest) {
-	        int updatedRows = dataRepo.approveData(dataId);
-	        
-	        if (updatedRows > 0) {
-		         commonFunction.createHistoryAccess(
-		                 userId,
-		                 commonFunction.resolveClientIp(httpRequest),
-		                 commonFunction.getLocalIp(),
-		                 "Data Approved",
-		                 2,
-		                 dataId,
-		                 userId);
-		     }
-	        return updatedRows > 0;
-	    }
-	 
-	 
-	 @Transactional
-	 public boolean softDeleteData(Integer dataId, Integer userId, HttpServletRequest httpRequest) {
-	     int updatedRows = dataRepo.softDeleteData(dataId);
 
-	     if (updatedRows > 0) {
-	         commonFunction.createHistoryAccess(
-	                 userId,
-	                 commonFunction.resolveClientIp(httpRequest),
-	                 commonFunction.getLocalIp(),
-	                 "Data Deleted",
-	                 2,
-	                 dataId,
-	                 userId);
-	     }
-	     return updatedRows > 0;
-	 }
+	public Page<DataInfoDTO> adminDataListService(int page, int size, int statusIndex, String search, int bankId,
+			String state, String selectedBranch) {
+		return dataMapper.toInfoDtoPage(dataRepo.dataAdminIndexList(PageRequest.of(page, size), statusIndex, search,
+				bankId, state, selectedBranch));
+	}
+
+	@Transactional
+	public boolean approveData(Integer dataId, Integer userId, HttpServletRequest httpRequest) {
+		int updatedRows = dataRepo.approveData(dataId);
+
+		if (updatedRows > 0) {
+			commonFunction.createHistoryAccess(userId, commonFunction.resolveClientIp(httpRequest),
+					commonFunction.getLocalIp(), "Data Approved", 2, dataId, userId);
+		}
+		return updatedRows > 0;
+	}
+
+	@Transactional
+	public boolean softDeleteData(Integer dataId, Integer userId, HttpServletRequest httpRequest) {
+		int updatedRows = dataRepo.softDeleteData(dataId);
+
+		if (updatedRows > 0) {
+			commonFunction.createHistoryAccess(userId, commonFunction.resolveClientIp(httpRequest),
+					commonFunction.getLocalIp(), "Data Deleted", 2, dataId, userId);
+		}
+		return updatedRows > 0;
+	}
 
 	@Transactional
 	public ApiResponse<DataEntity> saveOrUpdateData(DataEntity data, HttpServletRequest httpRequest) {
 
 		if (data.getAddedBy() == null) {
-		    throw new RuntimeException("User id is required");
+			throw new RuntimeException("User id is required");
 		}
-		
+
 		boolean isNew = (data.getId() == null || data.getId() == 0);
 
 		DataEntity entity;
@@ -168,7 +150,7 @@ public class DataService {
 		entity.setAmountWrittenOff(data.getAmountWrittenOff());
 		entity.setCompromiseSettlement(data.getCompromiseSettlement());
 		entity.setCompromiseAmount(data.getCompromiseAmount());
-		entity.setAddedBy(data.getAddedBy());   // updated on every Save/Submit, not at approval
+		entity.setAddedBy(data.getAddedBy()); // updated on every Save/Submit, not at approval
 		entity.setBankId(data.getBankId());
 
 		if (isNew) {
@@ -183,243 +165,200 @@ public class DataService {
 
 		return new ApiResponse<>(true, action, saveEntity);
 	}
-	
-	
 
 	public DataDetailDTO findDataById(Integer id) {
 		return dataRepo.findById(id).map(DataDetailDTO::from).orElse(null);
 	}
 
-	
-	 @Transactional
-	    public DataEntity saveDataAdmin(DataEntity request,HttpServletRequest httpRequest) {
+	@Transactional
+	public DataEntity saveDataAdmin(DataEntity request, HttpServletRequest httpRequest) {
 
-	        if (request == null) {
-	            throw new IllegalArgumentException("Request data is required");
-	        }
+		if (request == null) {
+			throw new IllegalArgumentException("Request data is required");
+		}
 
-	        Integer status = request.getStatus() == null
-	                ? 1
-	                : request.getStatus();
+		Integer status = request.getStatus() == null ? 1 : request.getStatus();
 
-	        if (!Objects.equals(status, 1) && !Objects.equals(status, 2)) {
-	            throw new IllegalArgumentException("Invalid data status");
-	        }
+		if (!Objects.equals(status, 1) && !Objects.equals(status, 2)) {
+			throw new IllegalArgumentException("Invalid data status");
+		}
 
-	        // Validate only when submitting
-	        if (status == 2) {
-	            validateSubmitData(request);
-	        }
+		// Validate only when submitting
+		if (status == 2) {
+			validateSubmitData(request);
+		}
 
-	        DataEntity entity;
+		DataEntity entity;
 
-	        // EDIT
-	        if (request.getId() != null) {
+		// EDIT
+		if (request.getId() != null) {
 
-	            entity = dataRepo.findById(request.getId())
-	                    .orElseThrow(() ->
-	                            new IllegalArgumentException("Data record not found"));
-	            
-	         // Only Draft (1) and Approval Pending (2) records can be edited.
-	            Integer currentStatus = entity.getStatus();
+			entity = dataRepo.findById(request.getId())
+					.orElseThrow(() -> new IllegalArgumentException("Data record not found"));
 
-	            if (Objects.equals(currentStatus, 3)) {
-	                throw new IllegalArgumentException("Approved record cannot be edited");
-	            }
-	            if (Objects.equals(currentStatus, 4)) {
-	                throw new IllegalArgumentException("Deleted record cannot be edited");
-	            }
+			// Only Draft (1) and Approval Pending (2) records can be edited.
+			Integer currentStatus = entity.getStatus();
 
-	            // Copy all form fields, preserving system-managed fields.
-	            BeanUtils.copyProperties(
-	                    request,
-	                    entity,
-	                    "id",
-	                    "regDate",
-	                    "modDate",
-	                    "bank"
-	            );
+			if (Objects.equals(currentStatus, 3)) {
+				throw new IllegalArgumentException("Approved record cannot be edited");
+			}
+			if (Objects.equals(currentStatus, 4)) {
+				throw new IllegalArgumentException("Deleted record cannot be edited");
+			}
 
-	        } else {
+			// Copy all form fields, preserving system-managed fields.
+			BeanUtils.copyProperties(request, entity, "id", "regDate", "modDate", "bank");
 
-	            // ADD
-	            entity = new DataEntity();
+		} else {
 
-	            BeanUtils.copyProperties(
-	                    request,
-	                    entity,
-	                    "id",
-	                    "regDate",
-	                    "modDate",
-	                    "bank"
-	            );
-	        }
+			// ADD
+			entity = new DataEntity();
 
-	        entity.setStatus(status);
+			BeanUtils.copyProperties(request, entity, "id", "regDate", "modDate", "bank");
+		}
 
-	        // Save null fields as null.
+		entity.setStatus(status);
+
+		// Save null fields as null.
 //	        return dataRepo.save(entity);
-	        DataEntity savedData = dataRepo.save(entity);
-	        
+		DataEntity savedData = dataRepo.save(entity);
+
 //	        System.out.println("Data saved successfully. ID: " + savedData.getId());
-	        
-	     // Save history after successful insert/update
-	        commonFunction.createHistoryAccess(
-	                entity.getAddedBy(),
-	                commonFunction.resolveClientIp(httpRequest),
-	                commonFunction.getLocalIp(),
-	                request.getId() == null ? "Data Added" : "Data Updated",
-	                2,
-	                savedData.getId(),
-	                entity.getAddedBy()
-	        );
 
-	        return savedData;
+		// Save history after successful insert/update
+		commonFunction.createHistoryAccess(entity.getAddedBy(), commonFunction.resolveClientIp(httpRequest),
+				commonFunction.getLocalIp(), request.getId() == null ? "Data Added" : "Data Updated", 2,
+				savedData.getId(), entity.getAddedBy());
 
-	    }
+		return savedData;
 
-	    private void validateSubmitData(DataEntity data) {
+	}
 
-	        // Add your actual mandatory fields here.
+	private void validateSubmitData(DataEntity data) {
 
-	        if (data.getCode() == null || data.getCode().trim().isEmpty()) {
-	            throw new IllegalArgumentException("Code is required");
-	        }
+		// Add your actual mandatory fields here.
 
-	        if (data.getTotalAmount() == null) {
-	            throw new IllegalArgumentException("Total Amount is required");
-	        }
+		if (data.getCode() == null || data.getCode().trim().isEmpty()) {
+			throw new IllegalArgumentException("Code is required");
+		}
 
-	        if (data.getOccurrence() == null) {
-	            throw new IllegalArgumentException("Occurrence Date is required");
-	        }
+		if (data.getTotalAmount() == null) {
+			throw new IllegalArgumentException("Total Amount is required");
+		}
 
-	        if (data.getDetection() == null) {
-	            throw new IllegalArgumentException("Detection Date is required");
-	        }
-	    }
+		if (data.getOccurrence() == null) {
+			throw new IllegalArgumentException("Occurrence Date is required");
+		}
 
-	    
+		if (data.getDetection() == null) {
+			throw new IllegalArgumentException("Detection Date is required");
+		}
+	}
 
-		private static final long EXCEL_MAX_SIZE = 10L * 1024 * 1024; // 5 MB
-		private static final int STATUS_DRAFT = 1;
+	private static final long EXCEL_MAX_SIZE = 10L * 1024 * 1024; // 5 MB
+	private static final int STATUS_DRAFT = 1;
 
+	@Transactional
+	public Map<String, Object> uploadDataExcel(MultipartFile file, Integer addedBy, Integer bankId,
+			HttpServletRequest httpRequest) {
 
-@Transactional
-public Map<String, Object> uploadDataExcel(MultipartFile file, Integer addedBy, Integer bankId,
-                                           HttpServletRequest httpRequest) {
-	
 //	System.out.println("UPLOAD HIT v2");
 //	System.out.println("PARSER LOADED FROM: "
 //	        + DataExcelParser.class.getProtectionDomain().getCodeSource().getLocation());
 
-    if (file == null || file.isEmpty()) {
-        throw new IllegalArgumentException("Please select an Excel file");
-    }
-    String fileName = file.getOriginalFilename();
-    if (fileName == null || !fileName.toLowerCase().endsWith(".xlsx")) {
-        throw new IllegalArgumentException("Only .xlsx files are allowed");
-    }
-    if (file.getSize() > EXCEL_MAX_SIZE) {
-        throw new IllegalArgumentException("File size must not exceed 10 MB");
-    }
+		if (file == null || file.isEmpty()) {
+			throw new IllegalArgumentException("Please select an Excel file");
+		}
+		String fileName = file.getOriginalFilename();
+		if (fileName == null || !fileName.toLowerCase().endsWith(".xlsx")) {
+			throw new IllegalArgumentException("Only .xlsx files are allowed");
+		}
+		if (file.getSize() > EXCEL_MAX_SIZE) {
+			throw new IllegalArgumentException("File size must not exceed 10 MB");
+		}
 
-    // TODO: use your own state repository / entity here (the same source as getAllStates()).
-    Set<String> stateNames = stateRepo.findAll().stream()
-            .map(StateEntity::getName)
-            .collect(Collectors.toSet());
+		// TODO: use your own state repository / entity here (the same source as
+		// getAllStates()).
+		Set<String> stateNames = stateRepo.findAll().stream().map(StateEntity::getName).collect(Collectors.toSet());
 
-    DataExcelParser.ParseResult result;
-    try (InputStream in = file.getInputStream()) {
-        // Rows are saved as Draft so the user can review and Submit from the Edit page.
-        result = DataExcelParser.parse(in, stateNames, STATUS_DRAFT, addedBy, bankId);
-    } catch (IOException | RuntimeException e) {
-        e.printStackTrace();   // or log.error("Unable to parse uploaded Excel", e);
-        throw new IllegalArgumentException(
-                "Unable to read the file. Please upload a valid .xlsx file based on the template");
-    }
+		DataExcelParser.ParseResult result;
+		try (InputStream in = file.getInputStream()) {
+			// Rows are saved as Draft so the user can review and Submit from the Edit page.
+			result = DataExcelParser.parse(in, stateNames, STATUS_DRAFT, addedBy, bankId);
+		} catch (IOException | RuntimeException e) {
+			e.printStackTrace(); // or log.error("Unable to parse uploaded Excel", e);
+			throw new IllegalArgumentException(
+					"Unable to read the file. Please upload a valid .xlsx file based on the template");
+		}
 
-    Map<String, Object> response = new LinkedHashMap<>();
-    response.put("totalRows", result.getTotalRows());
+		Map<String, Object> response = new LinkedHashMap<>();
+		response.put("totalRows", result.getTotalRows());
 
-    // All-or-nothing: if any row is invalid, nothing is saved.
-    if (result.hasErrors()) {
-        response.put("success", false);
-        response.put("message", "Validation failed. No records were saved. Fix the errors and upload again.");
-        response.put("savedRows", 0);
-        response.put("errorCount", result.getErrorCount());
-        response.put("errors", result.getErrors());
-        return response;
-    }
+		// All-or-nothing: if any row is invalid, nothing is saved.
+		if (result.hasErrors()) {
+			response.put("success", false);
+			response.put("message", "Validation failed. No records were saved. Fix the errors and upload again.");
+			response.put("savedRows", 0);
+			response.put("errorCount", result.getErrorCount());
+			response.put("errors", result.getErrors());
+			return response;
+		}
 
-    List<DataEntity> saved = dataRepo.saveAll(result.getEntities());
+		List<DataEntity> saved = dataRepo.saveAll(result.getEntities());
 
-    String clientIp = commonFunction.resolveClientIp(httpRequest);
-    String localIp = commonFunction.getLocalIp();
-    for (DataEntity d : saved) {
-        commonFunction.createHistoryAccess(addedBy, clientIp, localIp,
-                "Data Added (Excel Upload)", 2, d.getId(), addedBy);
-    }
+		String clientIp = commonFunction.resolveClientIp(httpRequest);
+		String localIp = commonFunction.getLocalIp();
+		for (DataEntity d : saved) {
+			commonFunction.createHistoryAccess(addedBy, clientIp, localIp, "Data Added (Excel Upload)", 2, d.getId(),
+					addedBy);
+		}
 
-    response.put("success", true);
-    response.put("message", saved.size() + " record(s) uploaded successfully as Draft");
-    response.put("savedRows", saved.size());
-    response.put("errorCount", 0);
-    response.put("errors", Collections.emptyList());
-    return response;
-}
-	    
-@Transactional
-public int softDeleteAllByBankUserId(
-        Integer bankUserId,
-        Integer userId,
-        HttpServletRequest httpRequest) {
+		response.put("success", true);
+		response.put("message", saved.size() + " record(s) uploaded successfully as Draft");
+		response.put("savedRows", saved.size());
+		response.put("errorCount", 0);
+		response.put("errors", Collections.emptyList());
+		return response;
+	}
 
-    Integer bankId =
-            bankUserRepo.findBankIdByBankUserId(userId);
+	@Transactional
+	public int softDeleteAllByBankUserId(Integer bankUserId, Integer userId, HttpServletRequest httpRequest) {
+
+		Integer bankId = bankUserRepo.findBankIdByBankUserId(userId);
 
 //    System.out.println("Bank User ID: " + userId);
 //    System.out.println("Resolved Bank ID: " + bankId);
 
-    if (bankId == null) {
-        return 0;
-    }
+		if (bankId == null) {
+			return 0;
+		}
 
-    List<Integer> dataIds =
-            dataRepo.findActiveDataIdsByBankId(bankId);
+		List<Integer> dataIds = dataRepo.findActiveDataIdsByBankId(bankId);
 
 //    System.out.println("Active Data IDs: " + dataIds);
 
-    if (dataIds.isEmpty()) {
-        return 0;
-    }
+		if (dataIds.isEmpty()) {
+			return 0;
+		}
 
-    int updatedRows = dataRepo.deleteAllByBankId(bankId);
+		int updatedRows = dataRepo.deleteAllByBankId(bankId);
 
-    System.out.println("Updated Rows: " + updatedRows);
+		System.out.println("Updated Rows: " + updatedRows);
 
-    for (Integer dataId : dataIds) {
-        commonFunction.createHistoryAccess(
-                userId,
-                commonFunction.resolveClientIp(httpRequest),
-                commonFunction.getLocalIp(),
-                "Data Deleted",
-                2,
-                dataId,
-                userId
-        );
-    }
+		for (Integer dataId : dataIds) {
+			commonFunction.createHistoryAccess(userId, commonFunction.resolveClientIp(httpRequest),
+					commonFunction.getLocalIp(), "Data Deleted", 2, dataId, userId);
+		}
 
-    return updatedRows;
-}
+		return updatedRows;
+	}
 
-public List<BranchCategoryAmountProjection> getApprovedAmountByBranchCategory() {
-	return dataRepo.getApprovedAmountByBranchCategory();
-}
+	public List<BranchCategoryAmountProjection> getApprovedAmountByBranchCategory() {
+		return dataRepo.getApprovedAmountByBranchCategory();
+	}
 
+	public List<StateWiseAmountProjection> getApprovedAmountStatewise() {
+		return dataRepo.getApprovedAmountStatewise();
+	}
 
-public List<StateWiseAmountProjection> getApprovedAmountStatewise() {
-	return dataRepo.getApprovedAmountStatewise();
-}
-	    
 }
