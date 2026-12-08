@@ -13,8 +13,16 @@ import com.webelement.esgadminportal.entity.AssociationEntity;
 @Repository
 public interface AssociationRepo extends JpaRepository<AssociationEntity, Integer> {
 
-	@Query("SELECT new com.webelement.esgadminportal.common.AssociationDTO(" + "a.id, a.name, a.status) "
-			+ "FROM AssociationEntity a " + "WHERE a.status = :status " + "ORDER BY a.name ASC")
+//	@Query("SELECT new com.webelement.esgadminportal.common.AssociationDTO(" + "a.id, a.name, a.status) "
+//			+ "FROM AssociationEntity a " + "WHERE a.status = :status " + "ORDER BY a.name ASC")
+//	List<AssociationDTO> findByStatusOrderByNameAsc(@Param("status") Short status);
+	
+	@Query("SELECT new com.webelement.esgadminportal.common.AssociationDTO("
+	        + "a.id, a.name, a.status) "
+	        + "FROM AssociationEntity a "
+	        + "WHERE a.status = :status "
+	        + "ORDER BY CASE WHEN a.sequence IS NULL THEN 1 ELSE 0 END, "
+	        + "a.sequence ASC, a.name ASC")
 	List<AssociationDTO> findByStatusOrderByNameAsc(@Param("status") Short status);
 
 	List<AssociationEntity> findByAssociationTypeAndStatusOrderByNameAsc(Short associationType, Short status);

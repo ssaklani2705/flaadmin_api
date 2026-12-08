@@ -35,4 +35,7 @@ public class AssociationEntity {
 
 	@Column(name = "ts_regdate")
 	private Timestamp regDate;
+	
+	@Column(name = "i_sequence")
+	private Integer sequence;
 }
