@@ -49,10 +49,6 @@ public interface DataRepo extends JpaRepository<DataEntity, Integer> {
 	
 	@EntityGraph(attributePaths = { "bank" })
 	@Query(value = "SELECT d FROM DataEntity d "
-<<<<<<< HEAD
-
-=======
->>>>>>> b82e8e9eb09d8df610a8df3fa2523e1646014f48
 	        + "WHERE d.id > 0 ANd status <> 4 "
 	        + "AND (:statusIndex = 0 OR d.status = :statusIndex) "
 	        + "AND (:bankId = 0 OR d.bankId = :bankId) "
@@ -70,10 +66,7 @@ public interface DataRepo extends JpaRepository<DataEntity, Integer> {
 	        @Param("search") String search,
 	        @Param("bankId") int bankId,
 	        @Param("state") String state,@Param("branch") String branch);
-<<<<<<< HEAD
-=======
 
->>>>>>> b82e8e9eb09d8df610a8df3fa2523e1646014f48
 
 //	@Query("SELECT d.status, COUNT(d) " + "FROM DataEntity d " + "WHERE d.bankId = :bankId OR :bankId = 0 "
 //			+ "GROUP BY d.status " + "ORDER BY d.status")
