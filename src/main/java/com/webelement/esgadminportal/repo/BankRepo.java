@@ -18,6 +18,7 @@ import com.webelement.esgadminportal.entity.BankEntity;
 
 public interface BankRepo extends JpaRepository<BankEntity, Integer> {
 
+	
 	@Query(value = "SELECT new com.webelement.esgadminportal.common.BankInfoDTO("
 			+ "u.bankId, u.name, u.status, u.associationId, assc.name) " + "FROM BankEntity u "
 			+ "LEFT JOIN u.association assc " + "WHERE u.bankId > 0 "
@@ -51,8 +52,19 @@ public interface BankRepo extends JpaRepository<BankEntity, Integer> {
 
 	Optional<BankEntity> findByNameIgnoreCaseAndBankIdNot(String name, Integer bankId);
 
-	@Query("SELECT new com.webelement.esgadminportal.common.BankInfoDTO( " + "u.bankId, u.name) " + "FROM BankEntity u "
-			+ "WHERE u.status = 1")
+//	@Query("SELECT new com.webelement.esgadminportal.common.BankInfoDTO( " + "u.bankId, u.name) " + "FROM BankEntity u "
+//			+ "WHERE u.status = 1")
+//	List<BankInfoDTO> findAllActiveBank();
+	
+	@Query("SELECT new com.webelement.esgadminportal.common.BankInfoDTO( "
+	        + "u.bankId, u.name) "
+	        + "FROM BankEntity u "
+	        + "WHERE u.status = 1 "
+	        + "AND EXISTS ( "
+	        + "    SELECT d.id FROM DataEntity d "
+	        + "    WHERE d.bankId = u.bankId "
+	        + ") "
+	        + "ORDER BY u.name ASC")
 	List<BankInfoDTO> findAllActiveBank();
 	
 	@Query("SELECT new com.webelement.esgadminportal.common.BankInfoDTO(u.bankId, u.name) "
