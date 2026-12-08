@@ -234,6 +234,7 @@ public class UserManagementService {
 			user.setModDate(timestamp);
 			user.setQcFlag((short) info.getQcFlag());
 			user.setPcb(info.getPcb());
+			user.setExportExcel(info.getExportExcel());
 
 			UserLoginEntity savedUser = loginRepository.save(user);
 			return savedUser.getUserId(); // JPA auto-fills the generated ID
@@ -256,6 +257,7 @@ public class UserManagementService {
 		existing.setStatus(request.getStatus());
 		existing.setPermission(request.getPermission());
 		existing.setTelephone(request.getTelephone());
+		existing.setExportExcel(request.getExportExcel());
 		// existing.setQcFlag(request.getQcFlag());
 		// existing.setPcb(request.getPcb());
 		loginRepository.save(existing);

@@ -1,10 +1,8 @@
 package com.webelement.esgadminportal.entity;
 
-
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.webelement.esgadminportal.common.ModulePermissionDTO;
-
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -57,6 +55,9 @@ public class UserLoginEntity {
     @Column(name = "s_permission")
     private String permission;
 
+    @Column(name = "s_exportexcel")
+    private String exportExcel;
+
     @Column(name = "i_status")
     private int status;
 
@@ -76,42 +77,47 @@ public class UserLoginEntity {
 
     @Column(name = "s_pcb")
     private String pcb;
-    
+
     @Transient
     private String pcbName;
-    
-    
+
     @Transient
     private int createdBy;
-    
+
     @Transient
     private List<ModulePermissionDTO> module;
-    
+
     @Transient
     private List<TransactionEntity> transactionhistory;
 
-	public UserLoginEntity(Integer userId, String firstName, String mobileNo, String email, String password,
-			String telephone, Date expiryDate, String permission, int status, Timestamp regDate, Timestamp modDate,
-			Timestamp sentLinkDate, Short qcFlag, String pcb, String pcbName, int createdBy) {
-		super();
-		this.userId = userId;
-		this.firstName = firstName;
-		this.mobileNo = mobileNo;
-		this.email = email;
-		this.password = password;
-		this.telephone = telephone;
-		this.expiryDate = expiryDate;
-		this.permission = permission;
-		this.status = status;
-		this.regDate = regDate;
-		this.modDate = modDate;
-		this.sentLinkDate = sentLinkDate;
-		this.qcFlag = qcFlag;
-		this.pcb = pcb;
-		this.pcbName = pcbName;
-		this.createdBy = createdBy;
-	}
+    public UserLoginEntity(Integer userId, String firstName, String mobileNo, String email, String password,
+            String telephone, Date expiryDate, String permission, int status, Timestamp regDate, Timestamp modDate,
+            Timestamp sentLinkDate, Short qcFlag, String pcb, String pcbName, int createdBy) {
+        super();
+        this.userId = userId;
+        this.firstName = firstName;
+        this.mobileNo = mobileNo;
+        this.email = email;
+        this.password = password;
+        this.telephone = telephone;
+        this.expiryDate = expiryDate;
+        this.permission = permission;
+        this.status = status;
+        this.regDate = regDate;
+        this.modDate = modDate;
+        this.sentLinkDate = sentLinkDate;
+        this.qcFlag = qcFlag;
+        this.pcb = pcb;
+        this.pcbName = pcbName;
+        this.createdBy = createdBy;
+    }
 
-    
-	    
+    // Never save null for the export permission
+    @PrePersist
+    @PreUpdate
+    private void defaultExportExcel() {
+        if (exportExcel == null) {
+            exportExcel = "N";
+        }
+    }
 }
