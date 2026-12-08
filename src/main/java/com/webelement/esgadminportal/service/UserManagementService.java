@@ -271,7 +271,7 @@ public class UserManagementService {
 //			String link = websitePath + "recoapp/Forgotpassword?emailId=" + commonFunction.cipher(usernameN)
 			String link = websitePath + "forgot-password?emailId=" + commonFunction.cipher(usernameN) + "&userId="
 					+ commonFunction.cipher(Integer.toString(uid));
-			String mailBody = commonFunction.getForgotMessageCreate(userRequest.getFirstName(), link, websitePath);
+			String mailBody = commonFunction.adminCreateUserMail(userRequest.getFirstName(), link, websitePath);
 			String filePath = commonFunction.createFolder(file_maillog);
 			String fname = commonFunction.writeHTMLFile(mailBody, file_maillog + "/" + filePath,
 					"np-" + System.currentTimeMillis());

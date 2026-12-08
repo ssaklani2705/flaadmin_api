@@ -10,8 +10,10 @@ import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.util.StreamUtils;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -37,7 +39,11 @@ import com.webelement.esgadminportal.service.TokenBlacklistService;
 //import com.webelement.prospurapi.common.RefreshTokenResponse;
 
 import lombok.RequiredArgsConstructor;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.util.StreamUtils;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/auth")
@@ -49,9 +55,10 @@ public class AuthController {
 	private final JwtService jwtService;
 
 	@GetMapping("/test")
-	public String test() {
+	public String test() throws IOException {
 
-		return "17-11-2025 10:15";
+		ClassPathResource resource = new ClassPathResource("templates/new_user_admin_email.html");
+		return StreamUtils.copyToString(resource.getInputStream(), StandardCharsets.UTF_8);
 	}
 
 	@GetMapping("/captcha")
