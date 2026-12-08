@@ -110,8 +110,9 @@ public class DataController {
 	@GetMapping("/admin-data-index")
 	public Map<String, Object> adminDataList(@RequestParam(defaultValue = "0") int page,
 			@RequestParam(defaultValue = "10") int size, @RequestParam(defaultValue = "0") int statusIndex,
-			@RequestParam(defaultValue = "") String search, @RequestParam(defaultValue = "0") int bankId) {
-		Page<DataInfoDTO> dataPage = dataService.adminDataListService(page, size, statusIndex, search, bankId);
+			@RequestParam(defaultValue = "") String search, @RequestParam(defaultValue = "0") int bankId,
+			@RequestParam(defaultValue = "") String state,@RequestParam(defaultValue = "") String selectedBranch) {
+		Page<DataInfoDTO> dataPage = dataService.adminDataListService(page, size, statusIndex, search, bankId,state,selectedBranch);
 
 		Map<String, Object> response = new HashMap<>();
 		response.put("data", dataPage.getContent());
