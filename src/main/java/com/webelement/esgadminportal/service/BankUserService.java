@@ -55,7 +55,7 @@ public class BankUserService {
 	@Value("${file_maillog:}")
 	private String file_maillog;
 
-	@Value("${paths_esgportal:}")
+	@Value("${paths_flauser:}")
 	private String paths;
 
 	public Page<UserInfoDTO> findBasicUserInfo(int page, int size, int statusIndex, String search) {
