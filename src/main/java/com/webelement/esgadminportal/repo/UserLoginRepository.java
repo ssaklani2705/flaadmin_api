@@ -80,6 +80,17 @@ public interface UserLoginRepository extends JpaRepository<UserLoginEntity, Inte
 	        nativeQuery = true)
 	List<Map<String, Object>> getModuleListByName(@Param("userid") int userid);
 
+//	@Query(value = "SELECT P1.i_userid AS userId, M.i_moduleid AS moduleId, M.s_name AS name, M.i_type AS type, "
+//	        + "P1.s_add AS addPer, P1.s_edit AS editPer, P1.s_delete AS deletePer, P1.s_approve AS approvePer, "
+//	        + "P1.s_adminapprove AS adminApprovePer, P1.s_view AS viewPer, P1.s_exportexcel AS exportExcel "
+//	        + "FROM t_module M "
+//	        + "LEFT JOIN (SELECT P.i_moduleid, P.i_userid, P.s_view, P.s_add, P.s_edit, P.s_delete, "
+//	        + "P.s_approve, P.s_adminapprove, P.s_exportexcel "
+//	        + "FROM t_permisson P WHERE P.i_userid = :userId) P1 ON M.i_moduleid = P1.i_moduleid "
+//	        + "WHERE M.i_status = 1 AND M.i_moduleid != -1 "
+//	        + "ORDER BY M.i_type, M.i_sequence, M.s_name", nativeQuery = true)
+//	List<Object[]> getModulePermissions(@Param("userId") int userId);
+	
 	@Query(value = "SELECT P1.i_userid AS userId, M.i_moduleid AS moduleId, M.s_name AS name, M.i_type AS type, "
 	        + "P1.s_add AS addPer, P1.s_edit AS editPer, P1.s_delete AS deletePer, P1.s_approve AS approvePer, "
 	        + "P1.s_adminapprove AS adminApprovePer, P1.s_view AS viewPer, P1.s_exportexcel AS exportExcel "
@@ -87,7 +98,7 @@ public interface UserLoginRepository extends JpaRepository<UserLoginEntity, Inte
 	        + "LEFT JOIN (SELECT P.i_moduleid, P.i_userid, P.s_view, P.s_add, P.s_edit, P.s_delete, "
 	        + "P.s_approve, P.s_adminapprove, P.s_exportexcel "
 	        + "FROM t_permisson P WHERE P.i_userid = :userId) P1 ON M.i_moduleid = P1.i_moduleid "
-	        + "WHERE M.i_status = 1 AND M.i_moduleid != -1 "
+	        + "WHERE M.i_status = 1 "
 	        + "ORDER BY M.i_type, M.i_sequence, M.s_name", nativeQuery = true)
 	List<Object[]> getModulePermissions(@Param("userId") int userId);
 
